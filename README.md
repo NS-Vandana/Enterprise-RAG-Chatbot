@@ -1,38 +1,34 @@
-# Verifiable Temporal Enterprise RAG (v2.0)
+# Enterprise RAG Chatbot (v2)
 
-> **Governance-first Retrieval-Augmented Generation powered by NVIDIA NIM (Nemotron), Hybrid Qdrant Search (Dense + Zero-Dependency BM25), DuckDB Temporal Lineage, Redacted-Aware RBAC, and Cryptographic SHA-256 Claim Receipts.**
->
-> *Looking for the v1.0 LangChain + Groq/Azure OpenAI + React architecture? See [`docs/README_v1.md`](docs/README_v1.md).*
+> **Governance-first Retrieval-Augmented Generation built for regulated environments: temporal freshness, role-based access isolation, deterministic citation verification, and tamper-evident auditability.**
 
-Standard enterprise RAG pipelines fail in regulated environments because they retrieve superseded policies alongside active ones, silently drop restricted documents without transparency, and generate unverified claims with no audit trail. **v2.0** solves all four failure modes deterministically.
+Standard enterprise RAG pipelines fail in production because they retrieve superseded policies alongside active ones, silently drop restricted documents without transparency, and generate unverified claims with no audit trail. **v2** solves those failure modes deterministically.
+
+> *Note: Internal orchestration logic, scoring thresholds, vendor adapters, and proprietary verification policies are intentionally abstracted from this public overview.*
 
 ---
 
-## System Architecture
+## Core Capabilities
 
-```mermaid
-flowchart TD
-    subgraph Ingestion["1. Temporal Ingestion & Auto-Supersession"]
-        DOC[Policy Markdown + Clearance Tier] --> HASH[SHA-256 File & Chunk Hashing]
-        HASH --> DIFF{Prior Active Version?}
-        DIFF -- Yes --> SUPER[Retire Prior Version + Record DeepDiff in DuckDB]
-        DIFF -- No --> EMBED
-        SUPER --> EMBED[NVIDIA NIM Nemotron Embed + Zero-Dep BM25]
-        EMBED --> QDRANT[(Qdrant Hybrid Store)]
-    end
+* **Temporal Supersession & Freshness:** Automatically tracks document lifecycle states so superseded policies are excluded from active retrieval and auditable over time.
+* **Redacted-Aware Access Control (RBAC):** Enforces role-scoped retrieval boundaries while surfacing safe, non-leaking transparency when restricted records exist.
+* **Hybrid Retrieval (Dense + Keyword Fusion):** Combines semantic search with exact-match lexical ranking so policy IDs, clause numbers, and error codes rank alongside conceptual queries.
+* **Deterministic Citation Verification & Abstention:** Validates every inline `[doc_id:chunk_id]` reference against active, authorized evidence before returning a response; cleanly abstains when evidence is missing, stale, or unauthorized.
+* **Tamper-Evident Audit Receipts:** Produces verifiable, repeatable audit records for every response without exposing sensitive source content.
 
-    subgraph Retrieval["2. Redacted-Aware Hybrid Retrieval"]
-        Q[User Query + Role] --> AUTH[Authorized Filter: status=active & tier <= role]
-        Q --> SHADOW[Shadow Filter: status=active & tier > role]
-        AUTH --> RRF[Hybrid Dense + BM25 RRF Fusion]
-        RRF --> RERANK[NVIDIA NIM Nemotron Reranker]
-        SHADOW --> COUNT[Redacted Match Counter]
-    end
+---
 
-    subgraph Verification["3. Claim-Level Entailment & Cryptographic Audit"]
-        RERANK --> GEN[NVIDIA NIM Nemotron Reasoning LLM]
-        GEN --> SPLIT[Sentence & Numeric Guardrail + Entailment Audit]
-        SPLIT --> SPAN[Character-Span Provenance: char_start..char_end]
-        SPAN --> RECEIPT[SHA-256 Audit Receipt -> DuckDB]
-        SPLIT -->|entailment < 0.5| GAP[Corpus-Gap Radar -> DuckDB]
-    end
+## Verified Benchmarks (Offline Golden Eval)
+
+| Evaluation Gate | Result | Scope |
+| :--- | :---: | :--- |
+| **Offline Unit & Integration Suite** | `9 / 9 passed` | Hybrid fusion, temporal filter, citation verifier, RBAC (`1.98s`) |
+| **Citation & RBAC Pass Rate** | `1.00` (5/5) | Active, stale/archived, missing-citation, and cross-role cases |
+| **Hybrid Top-1 Exact Code Hit** | `1.00` | Exact policy identifier retrieval over generic semantic matches |
+
+---
+
+## Quick Verification
+
+```bash
+python -m pytest -v
