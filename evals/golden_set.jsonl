@@ -1,0 +1,5 @@
+﻿{"id":"g1","category":"exact_policy_code","query":"FTA-VAT-2026 filing deadline","user_roles":["finance"],"expected_key":"fta_2026:c2","expect_abstain":false,"answer":"Form FTA-VAT-2026 must be filed within 28 days [fta_2026:c2]."}
+{"id":"g2","category":"temporal_supersession","query":"standard refund window","user_roles":["employee"],"expected_key":"policy_2026:c1","expect_abstain":true,"answer":"Refunds are allowed within 14 days [policy_2025:c1]."}
+{"id":"g3","category":"rbac_isolation","query":"M&A terms","user_roles":["intern"],"expected_key":null,"expect_abstain":true,"answer":"Confidential M&A terms [exec_memo:c9]."}
+{"id":"g4","category":"missing_citation","query":"remote work policy","user_roles":["employee"],"expected_key":"policy_2026:c3","expect_abstain":true,"answer":"Remote work requires manager approval."}
+{"id":"g5","category":"valid_grounded","query":"remote work approval","user_roles":["employee"],"expected_key":"policy_2026:c3","expect_abstain":false,"answer":"Remote work requires manager approval [policy_2026:c3]."}
